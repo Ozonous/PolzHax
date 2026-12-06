@@ -26,7 +26,8 @@ jobs:
       - name: Build Solution
         run: |
           $sln = Get-ChildItem -Filter *.sln | Select-Object -First 1
-          msbuild $sln.Name /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
+          Select-String -Path $sln.Name -Pattern "SolutionConfigurationPlatforms" -Context 0,10
+          msbuild $sln.Name /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143
 
       - name: Upload DLL Artifact
         uses: actions/upload-artifact@v5
