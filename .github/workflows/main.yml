@@ -7,9 +7,6 @@ on:
     branches: [ rework, main ]
   workflow_dispatch:
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   build:
     runs-on: windows-latest
@@ -20,14 +17,12 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
-
       - name: Build Solution
         run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe | Select-Object -First 1
           $sln = Get-ChildItem -Filter *.sln | Select-Object -First 1
-          Select-String -Path $sln.Name -Pattern "SolutionConfigurationPlatforms" -Context 0,10
-          msbuild $sln.Name /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143
+          & $msbuild $sln.Name /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143 /clp:ErrorsOnly
 
       - name: Upload DLL Artifact
         uses: actions/upload-artifact@v5
