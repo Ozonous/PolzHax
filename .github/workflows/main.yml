@@ -7,13 +7,16 @@ on:
     branches: [ rework, main ]
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   build:
     runs-on: windows-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           submodules: recursive
 
@@ -21,10 +24,12 @@ jobs:
         uses: microsoft/setup-msbuild@v2
 
       - name: Build Solution
-        run: msbuild PolzHaxReworked.sln /p:Configuration=Release /p:Platform=Win32
+        run: |
+          $sln = Get-ChildItem -Filter *.sln | Select-Object -First 1
+          msbuild $sln.Name /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
 
       - name: Upload DLL Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: PolzHax-Release
-          path: Release/*.dll
+          path: "**/Release/*.dll"
