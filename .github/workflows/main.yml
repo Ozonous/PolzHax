@@ -1,0 +1,30 @@
+name: Build PolzHax DLL
+
+on:
+  push:
+    branches: [ rework, main ]
+  pull_request:
+    branches: [ rework, main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Solution
+        run: msbuild PolzHaxReworked.sln /p:Configuration=Release /p:Platform=Win32
+
+      - name: Upload DLL Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PolzHax-Release
+          path: Release/*.dll
